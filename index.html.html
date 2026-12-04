@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio Estadístico: Conceptos Básicos</title>
+  <style>
+    /* =====================================================================
+       TOKENS DE DISEÑO: ESTÉTICA DE LABORATORIO CIENTÍFICO MODERNO
+       ===================================================================== */
+    :root {
+      --bg-lab: #f2f6fc;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-dark: #0f172a;
+      --border: #d8e1ee;
+      --border-strong: #b8c7dc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      /* Acentos principales */
+      --cobalt: #2563eb;
+      --cobalt-dark: #1d4ed8;
+      --cobalt-bg: #eff6ff;
+      --cobalt-bd: #93c5fd;
+
+      --emerald: #059669;
+      --emerald-dark: #047857;
+      --emerald-bg: #ecfdf5;
+      --emerald-bd: #6ee7b7;
+
+      --amber: #d97706;
+      --amber-dark: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-bd: #fcd34d;
+
+      --violet: #7c3aed;
+      --violet-dark: #6d28d9;
+      --violet-bg: #f5f3ff;
+      --violet-bd: #c4b5fd;
+
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-bd: #fca5a5;
+
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.13);
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.07), transparent 34%),
+        radial-gradient(circle at 88% 85%, rgba(5, 150, 105, 0.07), transparent 36%),
+        var(--bg-lab);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* =====================================================================
+       BARRA SUPERIOR DE ESTADO DEL JUGADOR (HUD)
+       ===================================================================== */
+    .hud-header {
+      background: var(--surface-dark);
+      color: #ffffff;
+      border-bottom: 3px solid var(--cobalt);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.22);
+    }
+
+    .hud-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .hud-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--cobalt), var(--violet));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.4);
+      flex-shrink: 0;
+    }
+
+    .hud-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .hud-mission-tag {
+      font-size: 0.74rem;
+      color: #93c5fd;
+      font-weight: 700;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .hud-pill-xp strong { color: #34d399; }
+    .hud-pill-streak strong { color: #fbbf24; }
+
+    .medals-rack {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .medal-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      background: rgba(148, 163, 184, 0.22);
+      color: #64748b;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .medal-dot.unlocked {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+      border-color: #fde68a;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
+      transform: scale(1.08);
+    }
+
+    .btn-hud-reset {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-hud-reset:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn-hud-reset:active { transform: scale(0.96); }
+
+    .btn-hud-guide {
+      border-color: rgba(147, 197, 253, 0.45);
+      background: rgba(37, 99, 235, 0.28);
+      color: #dbeafe;
+    }
+    .btn-hud-guide:hover { background: rgba(37, 99, 235, 0.48); }
+
+    /* =====================================================================
+       BARRA DE NAVEGACIÓN DE MISIONES
+       ===================================================================== */
+    .mission-nav-wrap {
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      display: none;
+    }
+
+    .mission-nav-wrap.show { display: block; }
+
+    .mission-nav {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .m-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .m-tab:hover { border-color: var(--cobalt-bd); color: var(--text); }
+
+    .m-tab.active {
+      background: var(--cobalt-bg);
+      border-color: var(--cobalt);
+      color: var(--cobalt-dark);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+    }
+
+    .m-tab.completed {
+      border-color: var(--emerald-bd);
+    }
+
+    .m-tab-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: var(--text-muted);
+    }
+
+    .m-tab.active .m-tab-num { background: var(--cobalt); color: #fff; }
+    .m-tab.completed .m-tab-num { background: var(--emerald); color: #fff; }
+
+    /* =====================================================================
+       CONTENEDOR PRINCIPAL Y VISTAS
+       ===================================================================== */
+    .main-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 20px 18px 36px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeSlide 0.3s ease; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .lab-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+    }
+
+    /* =====================================================================
+       BOTONES GENERALES
+       ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 42px;
+      transition: transform 0.1s ease, background 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cobalt), var(--cobalt-dark));
+      color: #fff;
+      border-color: var(--cobalt-dark);
+      box-shadow: 0 5px 14px rgba(37, 99, 235, 0.28);
+    }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--cobalt-dark), #1e40af); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+      color: #fff;
+      border-color: var(--emerald-dark);
+      box-shadow: 0 5px 14px rgba(5, 150, 105, 0.25);
+    }
+    .btn-emerald:hover:not(:disabled) { background: linear-gradient(135deg, var(--emerald-dark), #065f46); }
+
+    .btn-violet {
+      background: linear-gradient(135deg, var(--violet), var(--violet-dark));
+      color: #fff;
+      border-color: var(--violet-dark);
+      box-shadow: 0 5px 14px rgba(124, 58, 237, 0.25);
+    }
+    .btn-violet:hover:not(:disabled) { background: linear-gradient(135deg, var(--violet-dark), #5b21b6); }
+
+    .btn-amber {
+      background: linear-gradient(135deg, var(--amber), var(--amber-dark));
+      color: #fff;
+      border-color: var(--amber-dark);
+      box-shadow: 0 5px 14px rgba(217, 119, 6, 0.25);
+    }
+    .btn-amber:hover:not(:disabled) { background: linear-gradient(135deg, var(--amber-dark), #92400e); }
+
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; min-height: 36px; border-radius: 10px; }
+
+    /* =====================================================================
+       PANTALLA DE BIENVENIDA + GUÍA INTEGRADA
+       ===================================================================== */
+    .welcome-wrap {
+      max-width: 880px;
+      margin: 16px auto;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-lg);
+      padding: 40px 34px;
+      text-align: center;
+    }
+
+    .welcome-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: var(--cobalt-bg);
+      color: var(--cobalt-dark);
+      border: 1px solid var(--cobalt-bd);
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+
+    .welcome-title {
+      font-size: clamp(1.85rem, 4.2vw, 2.65rem);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .welcome-narrative {
+      font-size: 1.04rem;
+      color: var(--text-muted);
+      max-width: 620px;
+      margin: 12px auto 22px;
+    }
+
+    .missions-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .mp-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .mp-num {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .mp-title { font-size: 0.92rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .mp-desc { font-size: 0.8rem; color: var(--text-soft); }
+
+    /* Panel de guía en el inicio */
+    .welcome-guide-box {
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 26px;
+    }
+
+    .wg-header {
+      padding: 14px 18px;
+      background: #ffffff;
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .wg-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guide-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .guide-tab {
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .guide-tab:hover { color: var(--text); }
+
+    .guide-tab.active {
+      background: var(--cobalt);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .wg-body {
+      padding: 18px;
+    }
+
+    .guide-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .guide-panel.active {
+      display: flex;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .guide-steps {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .guide-step {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .guide-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--cobalt);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .guide-meta-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 10px;
+    }
+
+    .guide-info-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .guide-info-card h4 {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--cobalt-dark);
+      margin-bottom: 5px;
+    }
+
+    .guide-info-card ul {
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .guide-callout {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      color: #78350f;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.83rem;
+    }
+
+    .guide-callout strong { color: #92400e; }
+
+    .btn-start-lab {
+      padding: 15px 34px;
+      font-size: 1.08rem;
+      border-radius: 999px;
+    }
+
+    /* MODAL DE GUÍA (ACCESIBLE DESDE EL HUD DURANTE LAS MISIONES) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .guide-modal-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow-lg);
+      max-width: 780px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .gm-head {
+      padding: 16px 20px;
+      background: var(--surface-soft);
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .gm-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+    }
+
+    .gm-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gm-close:hover { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-bd); }
+
+    /* =====================================================================
+       MISIÓN 1: EL RADAR DE POBLACIÓN Y MUESTRA
+       ===================================================================== */
+    .m1-scenarios-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .sc-tab {
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sc-tab:hover { border-color: var(--cobalt-bd); }
+    .sc-tab.active {
+      background: var(--cobalt-bg);
+      border-color: var(--cobalt);
+    }
+    .sc-tab.done { border-color: var(--emerald); background: var(--emerald-bg); }
+
+    .sc-tab-title { font-size: 0.86rem; font-weight: 800; color: var(--text); }
+    .sc-tab-sub { font-size: 0.75rem; color: var(--text-soft); display: block; }
+
+    .m1-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .radar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .radar-stage {
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 16px;
+      border: 2px solid #1e293b;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .radar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .radar-mode-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(37, 99, 235, 0.25);
+      color: #93c5fd;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+    }
+
+    /* Matriz de 40 iconos (8x5) */
+    .icon-matrix {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+    }
+
+    .matrix-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      transition: all 0.28s ease;
+    }
+
+    .matrix-cell svg { width: 62%; height: 62%; }
+
+    .matrix-cell.hl-pop {
+      background: rgba(37, 99, 235, 0.26);
+      border-color: #60a5fa;
+      color: #93c5fd;
+      box-shadow: 0 0 10px rgba(37, 99, 235, 0.3);
+    }
+
+    .matrix-cell.hl-sample {
+      background: rgba(16, 185, 129, 0.3);
+      border-color: #34d399;
+      color: #6ee7b7;
+      transform: scale(1.08);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.5);
+    }
+
+    .matrix-cell.hl-unit {
+      background: rgba(245, 158, 11, 0.35);
+      border-color: #fbbf24;
+      color: #fde68a;
+      transform: scale(1.18);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.7);
+      z-index: 2;
+    }
+
+    .matrix-cell.dimmed {
+      opacity: 0.24;
+    }
+
+    /* Ficha de zoom de 1 Unidad Experimental */
+    .unit-zoom-card {
+      margin-top: 12px;
+      background: #1e293b;
+      border: 1.5px solid #fbbf24;
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #f8fafc;
+      display: none;
+      animation: popIn 0.25s ease;
+    }
+
+    .unit-zoom-card.show { display: block; }
+    .unit-zoom-title { font-size: 0.82rem; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
+    .unit-zoom-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .unit-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 4px 9px;
+    }
+
+    /* Retos rápidos de Misión 1 */
+    .challenge-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .challenge-q-num {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--cobalt);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .challenge-q-text {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 6px 0 14px;
+    }
+
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--cobalt); background: var(--cobalt-bg); }
+    .opt-btn.opt-ok { background: var(--emerald-bg); border-color: var(--emerald); color: var(--emerald-dark); }
+    .opt-btn.opt-err { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+    .fb-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+      animation: popIn 0.2s ease;
+    }
+
+    .fb-banner.show { display: block; }
+    .fb-banner.ok { background: var(--emerald-bg); border: 1.5px solid var(--emerald-bd); color: #065f46; }
+    .fb-banner.err { background: var(--danger-bg); border: 1.5px solid var(--danger-bd); color: #991b1b; }
+
+    /* =====================================================================
+       MISIÓN 2: CLASIFICADOR DEL LABORATORIO
+       ===================================================================== */
+    .m2-bins {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .lab-bin {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .lab-bin[data-cat="nominal"] { border-top: 5px solid var(--cobalt); background: linear-gradient(180deg, var(--cobalt-bg) 0%, #fff 40%); }
+    .lab-bin[data-cat="ordinal"] { border-top: 5px solid var(--violet); background: linear-gradient(180deg, var(--violet-bg) 0%, #fff 40%); }
+    .lab-bin[data-cat="discreta"] { border-top: 5px solid var(--emerald); background: linear-gradient(180deg, var(--emerald-bg) 0%, #fff 40%); }
+    .lab-bin[data-cat="continua"] { border-top: 5px solid var(--amber); background: linear-gradient(180deg, var(--amber-bg) 0%, #fff 40%); }
+
+    .lab-bin.drag-over { transform: translateY(-4px) scale(1.02); border-style: dashed; box-shadow: var(--shadow-md); }
+    .lab-bin.ready-target:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .lab-bin.shake { animation: shake 0.36s ease; border-color: var(--danger) !important; }
+    .lab-bin.pulse { animation: pulse 0.36s ease; }
+
+    .bin-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      padding-bottom: 7px;
+    }
+
+    .bin-title { font-size: 0.92rem; font-weight: 800; }
+    .bin-sub { font-size: 0.75rem; color: var(--text-soft); }
+    .bin-items { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .bin-placed {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--emerald);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      animation: popIn 0.2s ease;
+    }
+
+    .m2-bench {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .m2-cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+      min-height: 68px;
+    }
+
+    .v-card {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.87rem;
+      font-weight: 700;
+      cursor: grab;
+      user-select: none;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .v-card:hover { border-color: var(--cobalt); background: #fff; transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .v-card.selected { border-color: var(--cobalt); background: var(--cobalt-bg); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2); }
+    .v-card.dragging { opacity: 0.45; }
+    .v-card-ex { font-size: 0.73rem; color: var(--text-soft); font-weight: 600; }
+
+    /* =====================================================================
+       MISIÓN 3: SIMULADOR DE CASOS DE INVESTIGACIÓN
+       ===================================================================== */
+    .m3-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .m3-case-box {
+      background: linear-gradient(135deg, #ffffff, #f8fafc);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .area-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .ap-Salud { background: var(--emerald-bg); color: var(--emerald-dark); border: 1px solid var(--emerald-bd); }
+    .ap-Ingeniería { background: var(--cobalt-bg); color: var(--cobalt-dark); border: 1px solid var(--cobalt-bd); }
+    .ap-Economía { background: var(--amber-bg); color: var(--amber-dark); border: 1px solid var(--amber-bd); }
+    .ap-Deportes { background: var(--violet-bg); color: var(--violet-dark); border: 1px solid var(--violet-bd); }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .report-field {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      transition: border-color 0.2s ease;
+    }
+
+    .report-field.field-ok { border-color: var(--emerald); background: #f9fefb; }
+    .report-field.field-err { border-color: var(--danger); background: #fffafa; }
+
+    .rf-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .rf-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .rf-select:focus { outline: none; border-color: var(--cobalt); }
+
+    .rf-fb {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 9px;
+      display: none;
+    }
+    .rf-fb.show { display: block; }
+    .rf-fb.ok { background: var(--emerald-bg); color: #065f46; }
+    .rf-fb.err { background: var(--danger-bg); color: #991b1b; }
+
+    .m3-actions {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+
+    /* =====================================================================
+       PANTALLA FINAL DE CERTIFICACIÓN
+       ===================================================================== */
+    .cert-card {
+      max-width: 760px;
+      margin: 20px auto;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-lg);
+      padding: 40px 32px;
+      text-align: center;
+    }
+
+    .rank-emblem {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      box-shadow: 0 10px 24px rgba(217, 119, 6, 0.35);
+    }
+
+    .cert-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .cert-stat-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+    }
+
+    .cert-stat-val { font-size: 1.45rem; font-weight: 800; color: var(--cobalt); }
+    .cert-stat-lbl { font-size: 0.78rem; font-weight: 700; color: var(--text-soft); margin-top: 2px; }
+
+    .cert-medals {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 18px 0 26px;
+    }
+
+    .cert-medal-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-soft);
+    }
+
+    .cert-medal-pill.earned {
+      background: var(--amber-bg);
+      border-color: var(--amber-bd);
+      color: var(--amber-dark);
+    }
+
+    /* =====================================================================
+       ANIMACIONES Y RESPONSIVIDAD
+       ===================================================================== */
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width: 980px) {
+      .m1-layout { grid-template-columns: 1fr; }
+      .m2-bins { grid-template-columns: repeat(2, 1fr); }
+      .m3-tabs { grid-template-columns: repeat(2, 1fr); }
+      .report-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .missions-preview, .m1-scenarios-bar, .cert-stats, .guide-steps, .guide-meta-grid { grid-template-columns: 1fr; }
+      .welcome-wrap, .cert-card { padding: 26px 16px; }
+      .icon-matrix { gap: 5px; }
+      .m2-bins { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       BARRA SUPERIOR DE ESTADO DEL JUGADOR (HUD)
+       ===================================================================== -->
+  <header class="hud-header">
+    <div class="hud-inner">
+      <div class="hud-brand">
+        <div class="hud-logo" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"/><path d="M10 3v6.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="hud-title">Laboratorio Estadístico: Conceptos Básicos</div>
+          <div id="hud-mission-label" class="hud-mission-tag">Sala de Bienvenida</div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <span class="hud-pill hud-pill-xp">XP: <strong id="hud-xp">0</strong></span>
+        <span class="hud-pill hud-pill-streak">Racha: <strong id="hud-streak">0</strong> &#128293;</span>
+        <div class="medals-rack" title="Medallas desbloqueadas (1 por misión)">
+          <span id="medal-1" class="medal-dot" title="Medalla Misión 1: Radar de Población">&#9733;</span>
+          <span id="medal-2" class="medal-dot" title="Medalla Misión 2: Clasificador de Variables">&#9733;</span>
+          <span id="medal-3" class="medal-dot" title="Medalla Misión 3: Investigador de Campo">&#9733;</span>
+        </div>
+        <button type="button" id="btn-open-guide-modal" class="btn-hud-reset btn-hud-guide" title="Consultar guía para estudiantes y docentes">
+          ? Guía
+        </button>
+        <button type="button" id="btn-reset-all" class="btn-hud-reset" title="Reiniciar todo el laboratorio">
+          &#8635; Reiniciar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVEGACIÓN ENTRE MISIONES -->
+  <nav id="mission-nav-wrap" class="mission-nav-wrap" aria-label="Misiones del laboratorio">
+    <div class="mission-nav">
+      <button type="button" class="m-tab" data-view="m1">
+        <span class="m-tab-num">1</span> El Radar de Población y Muestra
+      </button>
+      <button type="button" class="m-tab" data-view="m2">
+        <span class="m-tab-num">2</span> Clasificador del Laboratorio
+      </button>
+      <button type="button" class="m-tab" data-view="m3">
+        <span class="m-tab-num">3</span> Simulador de Casos
+      </button>
+      <button type="button" class="m-tab" data-view="cert">
+        <span class="m-tab-num">&#9733;</span> Certificación
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-container">
+
+    <!-- ===================================================================
+         VISTA 0: BIENVENIDA CON GUÍA INTEGRADA (ESTUDIANTE / DOCENTE)
+         =================================================================== -->
+    <section id="view-welcome" class="view active">
+      <div class="welcome-wrap">
+        <span class="welcome-badge">Juegaboratorio Universitario · Estadística</span>
+        <h1 class="welcome-title">Laboratorio Estadístico: Conceptos Básicos</h1>
+        <p class="welcome-narrative">
+          Eres el nuevo analista del Laboratorio de Datos. Completa las 3 misiones para dominar los fundamentos de la estadística, desbloquear tus medallas y obtener tu certificación.
+        </p>
+
+        <div class="missions-preview">
+          <div class="mp-card">
+            <div class="mp-num" style="color:var(--cobalt);">Misión 1</div>
+            <div class="mp-title">El Radar de Población y Muestra</div>
+            <div class="mp-desc">Explora visualmente poblaciones de 40 iconos, extrae muestras aleatorias y analiza unidades experimentales.</div>
+          </div>
+          <div class="mp-card">
+            <div class="mp-num" style="color:var(--violet);">Misión 2</div>
+            <div class="mp-title">Clasificador del Laboratorio</div>
+            <div class="mp-desc">Clasifica 10 variables reales (incluyendo casos trampa) en sus 4 contenedores estadísticos.</div>
+          </div>
+          <div class="mp-card">
+            <div class="mp-num" style="color:var(--emerald);">Misión 3</div>
+            <div class="mp-title">Simulador de Casos</div>
+            <div class="mp-desc">Completa reportes reales de investigación en Salud, Ingeniería, Economía y Deportes.</div>
+          </div>
+        </div>
+
+        <!-- GUÍA DE DESARROLLO INTEGRADA EN EL INICIO -->
+        <div class="welcome-guide-box" aria-label="Guía de desarrollo de la actividad">
+          <div class="wg-header">
+            <div class="wg-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cobalt)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              <span>¿Cómo se desarrolla este laboratorio?</span>
+            </div>
+            <div class="guide-tabs" role="tablist" aria-label="Seleccionar guía">
+              <button type="button" class="guide-tab active" data-guide-tab="student" role="tab" aria-selected="true">Para estudiantes</button>
+              <button type="button" class="guide-tab" data-guide-tab="teacher" role="tab" aria-selected="false">Guía para el docente</button>
+            </div>
+          </div>
+
+          <div class="wg-body">
+            <!-- PESTAÑA ESTUDIANTES -->
+            <div class="guide-panel active" data-guide-panel="student" role="tabpanel">
+              <ol class="guide-steps">
+                <li class="guide-step">
+                  <span class="guide-step-num">1</span>
+                  <div><strong>Misión 1 (Radar):</strong> Recorre los 3 escenarios. Usa los botones del radar para visualizar la <em>Población</em>, extraer una <em>Muestra</em> o hacer zoom a 1 <em>Unidad Experimental</em>, y responde los 3 retos de cada escenario (+80 XP c/u).</div>
+                </li>
+                <li class="guide-step">
+                  <span class="guide-step-num">2</span>
+                  <div><strong>Misión 2 (Clasificador):</strong> Arrastra cada una de las 10 variables a su contenedor correcto —o tócala y luego toca el contenedor— (+100 XP c/u). Si fallas, recibirás una pista conceptual.</div>
+                </li>
+                <li class="guide-step">
+                  <span class="guide-step-num">3</span>
+                  <div><strong>Misión 3 (Casos):</strong> Analiza los 4 estudios reales, selecciona los 4 campos del reporte y pulsa <em>Validar Reporte</em> (+150 XP por reporte aprobado al 100%).</div>
+                </li>
+                <li class="guide-step">
+                  <span class="guide-step-num">4</span>
+                  <div><strong>Medallas y Certificación:</strong> Cada misión completada desbloquea una estrella en la barra superior. Al terminar, entra a <em>Certificación</em> para ver tu rango, precisión global y mejor racha.</div>
+                </li>
+              </ol>
+            </div>
+
+            <!-- PESTAÑA DOCENTE -->
+            <div class="guide-panel" data-guide-panel="teacher" role="tabpanel">
+              <div class="guide-meta-grid">
+                <div class="guide-info-card">
+                  <h4>Objetivo de aprendizaje</h4>
+                  <p>Identificar y diferenciar los conceptos fundamentales de la estadística (población, muestra, unidad experimental y tipos de variables) mediante exploración visual, clasificación guiada y análisis de casos reales.</p>
+                </div>
+                <div class="guide-info-card">
+                  <h4>Duración y modalidad</h4>
+                  <p><strong>25 a 35 minutos.</strong> Apto para trabajo individual (PC, tableta o celular) o mediación en clase proyectando las misiones en tablero.</p>
+                </div>
+              </div>
+
+              <div class="guide-info-card">
+                <h4>Ruta didáctica sugerida para el docente</h4>
+                <ul>
+                  <li><strong>Misión 1 (Exploración guiada):</strong> Antes de responder los retos, pida a los estudiantes pulsar <em>Iluminar Población</em>, <em>Extraer Muestra</em> y <em>Zoom 1 Unidad Experimental</em> para distinguir visualmente el todo, el subconjunto y el individuo.</li>
+                  <li><strong>Misión 2 (Discusión conceptual):</strong> Deténgase en los dos casos trampa incluidos intencionalmente: <em>Número de cédula</em> (Cualitativa Nominal) y <em>Estrato socioeconómico</em> (Cualitativa Ordinal), para debatir por qué no todo dato numérico es cuantitativo.</li>
+                  <li><strong>Misión 3 y Cierre (Transferencia):</strong> Utilice los 4 casos multidisciplinares para evaluar comprensión integral. Al finalizar, la pantalla de <em>Certificación</em> desglosa la precisión por misión y sirve como insumo de retroalimentación o evidencia de trabajo en aula.</li>
+                </ul>
+              </div>
+
+              <div class="guide-callout">
+                <strong>Tip de navegación:</strong> La barra superior permite saltar libremente entre misiones en cualquier momento y consultar esta misma guía desde el botón <strong>? Guía</strong> sin perder el puntaje ni las medallas acumuladas.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-start-lab" class="btn btn-primary btn-start-lab">
+          Iniciar Laboratorio &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MISIÓN 1: EL RADAR DE POBLACIÓN Y MUESTRA
+         =================================================================== -->
+    <section id="view-m1" class="view">
+      <div id="m1-scenarios-bar" class="m1-scenarios-bar"></div>
+
+      <div class="m1-layout">
+        <!-- Panel izquierdo: Radar interactivo -->
+        <div class="lab-card">
+          <h2 id="m1-sc-title" style="font-size:1.15rem; font-weight:800;">—</h2>
+          <p id="m1-sc-desc" style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">—</p>
+
+          <div class="radar-controls">
+            <button type="button" id="btn-hl-pop" class="btn btn-sm btn-primary">Iluminar Población</button>
+            <button type="button" id="btn-hl-sample" class="btn btn-sm btn-emerald">Extraer Muestra (8)</button>
+            <button type="button" id="btn-hl-unit" class="btn btn-sm btn-amber">Zoom 1 Unidad Experimental</button>
+          </div>
+
+          <div class="radar-stage">
+            <div class="radar-header">
+              <span id="radar-caption">Matriz representativa (40 elementos)</span>
+              <span id="radar-mode-badge" class="radar-mode-badge">En espera</span>
+            </div>
+            <div id="m1-matrix" class="icon-matrix"></div>
+            <div id="m1-unit-zoom" class="unit-zoom-card"></div>
+          </div>
+        </div>
+
+        <!-- Panel derecho: 3 Retos rápidos del escenario -->
+        <div class="lab-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="font-size:1rem; font-weight:800;">Retos de Identificación</h3>
+            <span id="m1-q-progress" style="font-size:0.8rem; font-weight:800; color:var(--cobalt);">Reto 1 / 3</span>
+          </div>
+
+          <div id="m1-challenge-area" class="challenge-box"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:8px;">
+            <span id="m1-status-note" style="font-size:0.8rem; color:var(--text-soft); font-weight:600;"></span>
+            <button type="button" id="btn-m1-next" class="btn btn-primary btn-sm" style="display:none;">Siguiente &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MISIÓN 2: CLASIFICADOR DEL LABORATORIO
+         =================================================================== -->
+    <section id="view-m2" class="view">
+      <div class="lab-card" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="font-size:1.15rem; font-weight:800;">Misión 2: Clasificador del Laboratorio</h2>
+          <p style="font-size:0.85rem; color:var(--text-muted);">Arrastra cada variable a su contenedor correcto (o haz clic en una tarjeta y luego en el contenedor). +100 XP por acierto.</p>
+        </div>
+        <span id="m2-counter" style="font-weight:800; font-size:0.9rem; color:var(--cobalt); background:var(--cobalt-bg); padding:6px 14px; border-radius:999px;">0 / 10 clasificadas</span>
+      </div>
+
+      <div id="m2-bins" class="m2-bins"></div>
+
+      <div id="m2-feedback" class="fb-banner" style="margin-bottom:14px;"></div>
+
+      <div class="m2-bench">
+        <div style="font-size:0.84rem; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-soft);">
+          Mesa de Análisis: Variables pendientes
+        </div>
+        <div id="m2-cards" class="m2-cards"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MISIÓN 3: SIMULADOR DE CASOS DE INVESTIGACIÓN
+         =================================================================== -->
+    <section id="view-m3" class="view">
+      <div id="m3-tabs" class="m3-tabs"></div>
+
+      <div class="m3-case-box">
+        <span id="m3-area-pill" class="area-pill ap-Salud">Salud</span>
+        <h2 id="m3-case-title" style="font-size:1.2rem; font-weight:800;">—</h2>
+        <p id="m3-case-desc" style="font-size:0.92rem; color:var(--text-muted); margin-top:6px;">—</p>
+      </div>
+
+      <div class="report-grid" id="m3-report-grid"></div>
+
+      <div class="m3-actions">
+        <div id="m3-eval-msg" style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">
+          Completa los 4 campos del Reporte del Laboratorio y valida tus respuestas.
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" id="btn-m3-validate" class="btn btn-primary">Validar Reporte</button>
+          <button type="button" id="btn-m3-next" class="btn btn-emerald" style="display:none;">Siguiente Caso &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PANTALLA FINAL DE CERTIFICACIÓN
+         =================================================================== -->
+    <section id="view-cert" class="view">
+      <div class="cert-card">
+        <div class="rank-emblem" aria-hidden="true">&#127942;</div>
+        <div style="font-size:0.8rem; font-weight:800; color:var(--cobalt); text-transform:uppercase; letter-spacing:0.05em;">
+          Certificación del Laboratorio de Datos
+        </div>
+        <h2 id="cert-rank" style="font-size:1.85rem; font-weight:800; margin-top:4px;">Asistente de Datos</h2>
+        <p id="cert-msg" style="font-size:0.95rem; color:var(--text-muted); margin-top:6px;">—</p>
+
+        <div class="cert-stats">
+          <div class="cert-stat-box">
+            <div id="cert-xp" class="cert-stat-val">0 XP</div>
+            <div class="cert-stat-lbl">Puntaje Total</div>
+          </div>
+          <div class="cert-stat-box">
+            <div id="cert-acc" class="cert-stat-val">0%</div>
+            <div class="cert-stat-lbl">Precisión Global</div>
+          </div>
+          <div class="cert-stat-box">
+            <div id="cert-best-streak" class="cert-stat-val">0</div>
+            <div class="cert-stat-lbl">Mejor Racha</div>
+          </div>
+        </div>
+
+        <div id="cert-breakdown" style="text-align:left; background:var(--surface-soft); border:1.5px solid var(--border); border-radius:16px; padding:14px 18px; font-size:0.86rem; margin-bottom:18px;"></div>
+
+        <div id="cert-medals" class="cert-medals"></div>
+
+        <button type="button" id="btn-play-again" class="btn btn-primary btn-start-lab">
+          &#8635; Jugar de nuevo
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       MODAL DE GUÍA (PARA CONSULTAR EN CUALQUIER MOMENTO DESDE EL HUD)
+       ===================================================================== -->
+  <div id="guide-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="gm-title">
+    <div class="guide-modal-card">
+      <div class="gm-head">
+        <div>
+          <h2 id="gm-title" style="font-size:1.1rem; font-weight:800;">Guía del Laboratorio Estadístico</h2>
+          <p style="font-size:0.8rem; color:var(--text-muted);">Consulta rápida para estudiantes y docentes</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="guide-tabs" role="tablist">
+            <button type="button" class="guide-tab active" data-modal-tab="student" role="tab" aria-selected="true">Estudiantes</button>
+            <button type="button" class="guide-tab" data-modal-tab="teacher" role="tab" aria-selected="false">Docente</button>
+          </div>
+          <button type="button" id="btn-close-guide-modal" class="gm-close" aria-label="Cerrar guía">&times;</button>
+        </div>
+      </div>
+      <div class="gm-body" id="guide-modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===================================================================
+         CONTROL DE PESTAÑAS DE GUÍA (INICIO Y MODAL DEL HUD)
+         =================================================================== */
+      const welcomeGuideTabs = document.querySelectorAll('[data-guide-tab]');
+      const welcomeGuidePanels = document.querySelectorAll('[data-guide-panel]');
+
+      function setWelcomeGuideTab(tabName) {
+        welcomeGuideTabs.forEach(btn => {
+          const active = btn.dataset.guideTab === tabName;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        welcomeGuidePanels.forEach(panel => {
+          panel.classList.toggle('active', panel.dataset.guidePanel === tabName);
+        });
+      }
+
+      welcomeGuideTabs.forEach(btn => {
+        btn.addEventListener('click', () => setWelcomeGuideTab(btn.dataset.guideTab));
+      });
+
+      // Modal de guía accesible desde cualquier misión
+      const guideModal = document.getElementById('guide-modal');
+      const guideModalContent = document.getElementById('guide-modal-content');
+      const modalTabs = document.querySelectorAll('[data-modal-tab]');
+
+      function renderModalGuide(tabName) {
+        modalTabs.forEach(btn => {
+          const active = btn.dataset.modalTab === tabName;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        const sourcePanel = document.querySelector(`[data-guide-panel="${tabName}"]`);
+        guideModalContent.innerHTML = `<div class="guide-panel active">${sourcePanel.innerHTML}</div>`;
+      }
+
+      document.getElementById('btn-open-guide-modal').addEventListener('click', () => {
+        renderModalGuide('student');
+        guideModal.classList.add('show');
+      });
+
+      document.getElementById('btn-close-guide-modal').addEventListener('click', () => {
+        guideModal.classList.remove('show');
+      });
+
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal) guideModal.classList.remove('show');
+      });
+
+      modalTabs.forEach(btn => {
+        btn.addEventListener('click', () => renderModalGuide(btn.dataset.modalTab));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && guideModal.classList.contains('show')) {
+          guideModal.classList.remove('show');
+        }
+      });
+
+      /* ===================================================================
+         ICONOS SVG PARA LA MATRIZ DE MISIÓN 1
+         =================================================================== */
+      const ICONS = {
+        student: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>',
+        bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
+        patient: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>'
+      };
+
+      /* ===================================================================
+         DATOS MISIÓN 1: 3 ESCENARIOS + 3 RETOS CADA UNO
+         =================================================================== */
+      const M1_SCENARIOS = [
+        {
+          id: 0,
+          short: 'Universidad (5.000)',
+          title: 'Estudio de hábitos en una universidad de 5.000 estudiantes',
+          desc: 'Bienestar Universitario desea conocer las horas de sueño y el estrés académico de los 5.000 estudiantes matriculados. Para ello selecciona al azar a 200 estudiantes y aplica una encuesta.',
+          icon: 'student',
+          popLabel: '5.000 estudiantes matriculados',
+          sampleLabel: '200 estudiantes encuestados (representados por 8 iconos)',
+          unitData: { id: 'Estudiante #27', d1: 'Carrera: Ingeniería', d2: 'Sueño: 6.5 h', d3: 'Estrato: 3' },
+          challenges: [
+            {
+              q: '¿Qué representan los 5.000 estudiantes matriculados en la universidad?',
+              opts: ['Población', 'Muestra', 'Unidad Experimental', 'Estadística'],
+              ans: 0,
+              exp: '¡Correcto! La Población es el conjunto completo de los 5.000 estudiantes de interés.'
+            },
+            {
+              q: '¿Qué representan los 200 estudiantes seleccionados al azar?',
+              opts: ['Unidad Experimental', 'Muestra', 'Población', 'Variable cualitativa'],
+              ans: 1,
+              exp: '¡Exacto! La Muestra es el subconjunto representativo extraído de la población.'
+            },
+            {
+              q: '¿Qué concepto corresponde a cada estudiante individual al que se le miden las horas de sueño?',
+              opts: ['Estadística', 'Población', 'Unidad Experimental', 'Muestra'],
+              ans: 2,
+              exp: '¡Muy bien! La Unidad Experimental es cada elemento básico sobre el cual se observan las variables.'
+            }
+          ]
+        },
+        {
+          id: 1,
+          short: 'Fábrica (2.000)',
+          title: 'Control de calidad en una fábrica de 2.000 bombillos',
+          desc: 'Una planta produce un lote de 2.000 bombillos LED. El equipo de ingeniería prueba 60 bombillos tomados al azar para medir su vida útil en horas y aplicar métodos de recolección y análisis de datos.',
+          icon: 'bulb',
+          popLabel: 'Lote de 2.000 bombillos LED',
+          sampleLabel: '60 bombillos probados (representados por 8 iconos)',
+          unitData: { id: 'Bombillo #14', d1: 'Vida útil: 15.200 h', d2: 'Estado: Aprobado', d3: 'Lote: B-04' },
+          challenges: [
+            {
+              q: '¿Qué representa cada bombillo individual sometido a prueba de vida útil?',
+              opts: ['Población', 'Muestra', 'Unidad Experimental', 'Estadística'],
+              ans: 2,
+              exp: '¡Correcto! Cada bombillo es una Unidad Experimental porque sobre él se mide la vida útil.'
+            },
+            {
+              q: '¿Qué representa el lote completo de 2.000 bombillos producidos?',
+              opts: ['Muestra', 'Población', 'Unidad Experimental', 'Variable'],
+              ans: 1,
+              exp: '¡Bien! La Población abarca la totalidad del lote (2.000 bombillos).'
+            },
+            {
+              q: '¿Cómo se llama la ciencia que recolecta, analiza e interpreta los datos de estos 60 bombillos para decidir sobre el lote?',
+              opts: ['Estadística', 'Unidad Experimental', 'Muestra', 'Población'],
+              ans: 0,
+              exp: '¡Exacto! La Estadística es la ciencia encargada de analizar datos para tomar decisiones bajo incertidumbre.'
+            }
+          ]
+        },
+        {
+          id: 2,
+          short: 'Clínica (1.200)',
+          title: 'Encuesta de salud en 1.200 pacientes de una clínica',
+          desc: 'Una clínica estudia la adherencia al tratamiento en sus 1.200 pacientes con diabetes. Se seleccionan aleatoriamente 150 pacientes para medir su nivel de glucosa y frecuencia de controles.',
+          icon: 'patient',
+          popLabel: '1.200 pacientes con diabetes',
+          sampleLabel: '150 pacientes evaluados (representados por 8 iconos)',
+          unitData: { id: 'Paciente #09', d1: 'Glucosa: 108 mg/dL', d2: 'Controles: 4/año', d3: 'Adherencia: Alta' },
+          challenges: [
+            {
+              q: '¿Qué representan los 150 pacientes seleccionados aleatoriamente?',
+              opts: ['Población', 'Muestra', 'Unidad Experimental', 'Estadística'],
+              ans: 1,
+              exp: '¡Correcto! Es la Muestra seleccionada para estimar el comportamiento de los 1.200 pacientes.'
+            },
+            {
+              q: '¿Qué representan los 1.200 pacientes con diabetes de la clínica?',
+              opts: ['Muestra', 'Unidad Experimental', 'Población', 'Estadística'],
+              ans: 2,
+              exp: '¡Exacto! Constituyen la Población objetivo del estudio clínico.'
+            },
+            {
+              q: '¿Qué representa cada paciente individual evaluado en consulta?',
+              opts: ['Unidad Experimental', 'Población', 'Estadística', 'Muestra'],
+              ans: 0,
+              exp: '¡Perfecto! Cada paciente es una Unidad Experimental del estudio.'
+            }
+          ]
+        }
+      ];
+
+      /* ===================================================================
+         DATOS MISIÓN 2: 10 VARIABLES UNIVERSITARIAS
+         =================================================================== */
+      const M2_BINS = [
+        { id: 'nominal', title: 'Cualitativa Nominal', sub: 'Categorías sin orden natural' },
+        { id: 'ordinal', title: 'Cualitativa Ordinal', sub: 'Categorías con jerarquía' },
+        { id: 'discreta', title: 'Cuantitativa Discreta', sub: 'Conteos enteros' },
+        { id: 'continua', title: 'Cuantitativa Continua', sub: 'Mediciones con decimales' }
+      ];
+
+      const M2_VARIABLES = [
+        { id: 'v1', name: 'Número de cédula', ex: '1035421890', cat: 'nominal', hint: '¡Caso trampa! Usa números, pero solo identifica personas sin magnitud operable.' },
+        { id: 'v2', name: 'Estrato socioeconómico', ex: '1, 2, 3, 4, 5, 6', cat: 'ordinal', hint: '¡Caso trampa! Son niveles jerárquicos ordenados, no un conteo ni medición métrica.' },
+        { id: 'v3', name: 'Temperatura en °C', ex: '21.4 °C, 36.7 °C', cat: 'continua', hint: 'Se mide con instrumento y admite infinitos valores decimales.' },
+        { id: 'v4', name: 'Número de créditos', ex: '12, 16, 18', cat: 'discreta', hint: 'Proviene de un conteo exacto en unidades enteras.' },
+        { id: 'v5', name: 'Carrera universitaria', ex: 'Matemáticas, Derecho', cat: 'nominal', hint: 'Son categorías cualitativas sin orden de mayor a menor.' },
+        { id: 'v6', name: 'Estatura (m)', ex: '1.68 m, 1.74 m', cat: 'continua', hint: 'Es una magnitud física medida en una escala continua con decimales.' },
+        { id: 'v7', name: 'Nivel de satisfacción', ex: 'Bajo, Medio, Alto', cat: 'ordinal', hint: 'Expresa cualidades con una jerarquía natural creciente.' },
+        { id: 'v8', name: 'Tiempo de estudio (h)', ex: '2.5 h, 4.75 h', cat: 'continua', hint: 'El tiempo se mide de forma continua y admite fracciones.' },
+        { id: 'v9', name: 'Tipo de sangre', ex: 'O+, A-, AB+', cat: 'nominal', hint: 'Etiqueta biológica cualitativa sin jerarquía.' },
+        { id: 'v10', name: 'Número de materias reprobadas', ex: '0, 1, 2', cat: 'discreta', hint: 'Conteo de valores enteros aislados (no se reprueban 1.4 materias).' }
+      ];
+
+      /* ===================================================================
+         DATOS MISIÓN 3: 4 CASOS DE INVESTIGACIÓN
+         =================================================================== */
+      const M3_CASES = [
+        {
+          id: 0,
+          area: 'Salud',
+          title: 'Presión arterial en adultos mayores de una EPS',
+          desc: 'Una EPS evalúa la presión arterial sistólica (en mmHg) de sus 3.500 afiliados mayores de 65 años. Para el análisis se seleccionan aleatoriamente 180 afiliados.',
+          fields: [
+            {
+              key: 'pob', label: '1. Población exacta',
+              opts: ['Los 180 afiliados seleccionados', 'Los 3.500 afiliados mayores de 65 años de la EPS', 'La presión arterial en mmHg'],
+              ans: 1, exp: 'La población incluye a la totalidad de los 3.500 afiliados mayores de 65 años.'
+            },
+            {
+              key: 'mue', label: '2. Muestra',
+              opts: ['Los 180 afiliados seleccionados aleatoriamente', 'Los 3.500 afiliados de la EPS', 'Un afiliado mayor de 65 años'],
+              ans: 0, exp: 'La muestra es el subconjunto de 180 afiliados efectivamente evaluados.'
+            },
+            {
+              key: 'uni', label: '3. Unidad Experimental',
+              opts: ['El tensiómetro digital', 'Cada afiliado mayor de 65 años evaluado', 'La EPS completa'],
+              ans: 1, exp: 'Cada afiliado individual sobre el que se mide la presión es la unidad experimental.'
+            },
+            {
+              key: 'var', label: '4. Tipo de Variable principal (Presión en mmHg)',
+              opts: ['Cualitativa Ordinal', 'Cuantitativa Discreta', 'Cuantitativa Continua'],
+              ans: 2, exp: 'La presión arterial es una medición física que admite valores decimales (Cuantitativa Continua).'
+            }
+          ]
+        },
+        {
+          id: 1,
+          area: 'Ingeniería',
+          title: 'Defectos en placas electrónicas de una planta',
+          desc: 'En una planta se fabrican 10.000 placas de circuito impreso por semana. Control de calidad inspecciona 200 placas al azar y cuenta el número de soldaduras defectuosas por placa.',
+          fields: [
+            {
+              key: 'pob', label: '1. Población exacta',
+              opts: ['Las 10.000 placas fabricadas en la semana', 'Las 200 placas inspeccionadas', 'El número de soldaduras defectuosas'],
+              ans: 0, exp: 'La población es el lote semanal completo de 10.000 placas.'
+            },
+            {
+              key: 'mue', label: '2. Muestra',
+              opts: ['Cada placa individual', 'Las 200 placas inspeccionadas al azar', 'Las 10.000 placas de la planta'],
+              ans: 1, exp: 'La muestra son las 200 placas tomadas para control de calidad.'
+            },
+            {
+              key: 'uni', label: '3. Unidad Experimental',
+              opts: ['Cada placa de circuito impreso inspeccionada', 'El operario de la línea', 'La planta de manufactura'],
+              ans: 0, exp: 'La medición (conteo de defectos) se realiza sobre cada placa individual.'
+            },
+            {
+              key: 'var', label: '4. Tipo de Variable principal (Número de soldaduras defectuosas)',
+              opts: ['Cualitativa Nominal', 'Cuantitativa Discreta', 'Cuantitativa Continua'],
+              ans: 1, exp: 'Es un conteo de valores enteros (0, 1, 2...), por lo tanto es Cuantitativa Discreta.'
+            }
+          ]
+        },
+        {
+          id: 2,
+          area: 'Economía',
+          title: 'Medio de pago preferido en comercios locales',
+          desc: 'La cámara de comercio estudia a los 1.400 comercios minoristas del centro. Se entrevista a 120 comerciantes seleccionados al azar para registrar su medio de pago preferido (Efectivo, Tarjeta, Transferencia).',
+          fields: [
+            {
+              key: 'pob', label: '1. Población exacta',
+              opts: ['Los 120 comerciantes entrevistados', 'Los 1.400 comercios minoristas del centro', 'Los clientes que pagan con tarjeta'],
+              ans: 1, exp: 'La población abarca los 1.400 comercios minoristas del centro.'
+            },
+            {
+              key: 'mue', label: '2. Muestra',
+              opts: ['Los 120 comerciantes entrevistados al azar', 'Los 1.400 comercios del centro', 'El medio de pago preferido'],
+              ans: 0, exp: 'Los 120 comerciantes constituyen la muestra seleccionada.'
+            },
+            {
+              key: 'uni', label: '3. Unidad Experimental',
+              opts: ['Cada comercio minorista entrevistado', 'La cámara de comercio', 'El datáfono del local'],
+              ans: 0, exp: 'Cada comercio minorista es el elemento básico donde se observa la variable.'
+            },
+            {
+              key: 'var', label: '4. Tipo de Variable principal (Medio de pago preferido)',
+              opts: ['Cualitativa Nominal', 'Cualitativa Ordinal', 'Cuantitativa Discreta'],
+              ans: 0, exp: 'Efectivo, Tarjeta y Transferencia son categorías sin orden jerárquico (Cualitativa Nominal).'
+            }
+          ]
+        },
+        {
+          id: 3,
+          area: 'Deportes',
+          title: 'Nivel de experiencia en corredores de maratón',
+          desc: 'Los organizadores de una carrera con 4.000 inscritos encuestan a 250 corredores al azar para clasificar su nivel de experiencia previa (Principiante, Intermedio, Avanzado).',
+          fields: [
+            {
+              key: 'pob', label: '1. Población exacta',
+              opts: ['Los 4.000 corredores inscritos en la carrera', 'Los 250 corredores encuestados', 'Los corredores de nivel Avanzado'],
+              ans: 0, exp: 'La población es el total de los 4.000 inscritos.'
+            },
+            {
+              key: 'mue', label: '2. Muestra',
+              opts: ['Un corredor inscrito', 'Los 250 corredores encuestados al azar', 'Los 4.000 corredores'],
+              ans: 1, exp: 'La muestra corresponde a los 250 corredores encuestados.'
+            },
+            {
+              key: 'uni', label: '3. Unidad Experimental',
+              opts: ['La ruta de la maratón', 'Cada corredor encuestado', 'El cronómetro oficial'],
+              ans: 1, exp: 'Cada corredor individual es la unidad experimental.'
+            },
+            {
+              key: 'var', label: '4. Tipo de Variable principal (Nivel de experiencia)',
+              opts: ['Cualitativa Nominal', 'Cualitativa Ordinal', 'Cuantitativa Continua'],
+              ans: 1, exp: 'Principiante < Intermedio < Avanzado son categorías con jerarquía natural (Cualitativa Ordinal).'
+            }
+          ]
+        }
+      ];
+
+      /* ===================================================================
+         ESTADO GLOBAL DEL JUEGABORATORIO
+         =================================================================== */
+      const state = {
+        view: 'welcome',
+        xp: 0,
+        streak: 0,
+        bestStreak: 0,
+        totalAttempts: 0,
+        totalCorrect: 0,
+        medals: { 1: false, 2: false, 3: false },
+
+        // Misión 1
+        m1ScIdx: 0,
+        m1QIdx: 0,
+        m1Solved: { 0: [false, false, false], 1: [false, false, false], 2: [false, false, false] },
+        m1Attempts: 0,
+        m1Correct: 0,
+        m1CurrentAnswered: false,
+
+        // Misión 2
+        m2Remaining: [],
+        m2Placed: { nominal: [], ordinal: [], discreta: [], continua: [] },
+        m2SelectedId: null,
+        m2DraggedId: null,
+        m2Attempts: 0,
+        m2Correct: 0,
+
+        // Misión 3
+        m3CaseIdx: 0,
+        m3Answers: { 0: {}, 1: {}, 2: {}, 3: {} },
+        m3Validated: { 0: false, 1: false, 2: false, 3: false },
+        m3Solved: { 0: false, 1: false, 2: false, 3: false },
+        m3Attempts: 0,
+        m3Correct: 0
+      };
+
+      /* ===================================================================
+         UTILIDADES Y HUD
+         =================================================================== */
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function registerResult(isCorrect, xpReward) {
+        state.totalAttempts++;
+        if (isCorrect) {
+          state.totalCorrect++;
+          state.streak++;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+          state.xp += xpReward;
+        } else {
+          state.streak = 0;
+        }
+        updateHUD();
+      }
+
+      function updateHUD() {
+        document.getElementById('hud-xp').textContent = state.xp;
+        document.getElementById('hud-streak').textContent = state.streak;
+
+        const labels = {
+          welcome: 'Sala de Bienvenida',
+          m1: 'Misión 1: El Radar de Población y Muestra',
+          m2: 'Misión 2: Clasificador del Laboratorio',
+          m3: 'Misión 3: Simulador de Casos',
+          cert: 'Certificación del Laboratorio'
+        };
+        document.getElementById('hud-mission-label').textContent = labels[state.view];
+
+        [1, 2, 3].forEach(n => {
+          document.getElementById(`medal-${n}`).classList.toggle('unlocked', state.medals[n]);
+        });
+
+        document.querySelectorAll('.m-tab').forEach(tab => {
+          const v = tab.dataset.view;
+          tab.classList.toggle('active', v === state.view);
+          if (v === 'm1') tab.classList.toggle('completed', state.medals[1]);
+          if (v === 'm2') tab.classList.toggle('completed', state.medals[2]);
+          if (v === 'm3') tab.classList.toggle('completed', state.medals[3]);
+        });
+      }
+
+      function switchView(viewName) {
+        state.view = viewName;
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${viewName}`).classList.add('active');
+        document.getElementById('mission-nav-wrap').classList.toggle('show', viewName !== 'welcome');
+
+        if (viewName === 'm1') renderM1();
+        if (viewName === 'm2') renderM2();
+        if (viewName === 'm3') renderM3();
+        if (viewName === 'cert') renderCert();
+
+        updateHUD();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function resetAll() {
+        state.xp = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.totalAttempts = 0;
+        state.totalCorrect = 0;
+        state.medals = { 1: false, 2: false, 3: false };
+
+        state.m1ScIdx = 0;
+        state.m1QIdx = 0;
+        state.m1Solved = { 0: [false, false, false], 1: [false, false, false], 2: [false, false, false] };
+        state.m1Attempts = 0;
+        state.m1Correct = 0;
+        state.m1CurrentAnswered = false;
+
+        state.m2Remaining = shuffle(M2_VARIABLES);
+        state.m2Placed = { nominal: [], ordinal: [], discreta: [], continua: [] };
+        state.m2SelectedId = null;
+        state.m2DraggedId = null;
+        state.m2Attempts = 0;
+        state.m2Correct = 0;
+
+        state.m3CaseIdx = 0;
+        state.m3Answers = { 0: {}, 1: {}, 2: {}, 3: {} };
+        state.m3Validated = { 0: false, 1: false, 2: false, 3: false };
+        state.m3Solved = { 0: false, 1: false, 2: false, 3: false };
+        state.m3Attempts = 0;
+        state.m3Correct = 0;
+
+        switchView('welcome');
+      }
+
+      /* ===================================================================
+         MISIÓN 1: EL RADAR DE POBLACIÓN Y MUESTRA
+         =================================================================== */
+      function renderM1Matrix(sc, mode) {
+        const matrix = document.getElementById('m1-matrix');
+        const zoomCard = document.getElementById('m1-unit-zoom');
+        const badge = document.getElementById('radar-mode-badge');
+        const caption = document.getElementById('radar-caption');
+
+        matrix.innerHTML = '';
+        zoomCard.classList.remove('show');
+
+        const sampleSet = new Set();
+        let unitIdx = -1;
+
+        if (mode === 'sample') {
+          while (sampleSet.size < 8) sampleSet.add(Math.floor(Math.random() * 40));
+          badge.textContent = 'Muestra aleatoria (8 iconos)';
+          caption.textContent = sc.sampleLabel;
+        } else if (mode === 'unit') {
+          unitIdx = Math.floor(Math.random() * 40);
+          badge.textContent = '1 Unidad Experimental';
+          caption.textContent = `Zoom en elemento #${unitIdx + 1} de la población`;
+          zoomCard.innerHTML = `
+            <div class="unit-zoom-title">&#128269; Ficha de Unidad Experimental: ${sc.unitData.id}</div>
+            <div class="unit-zoom-grid">
+              <span class="unit-chip">${sc.unitData.d1}</span>
+              <span class="unit-chip">${sc.unitData.d2}</span>
+              <span class="unit-chip">${sc.unitData.d3}</span>
+            </div>`;
+          zoomCard.classList.add('show');
+        } else if (mode === 'pop') {
+          badge.textContent = 'Población completa (100%)';
+          caption.textContent = sc.popLabel;
+        } else {
+          badge.textContent = 'Explora con los botones';
+          caption.textContent = sc.popLabel;
+        }
+
+        for (let i = 0; i < 40; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'matrix-cell';
+          cell.innerHTML = ICONS[sc.icon];
+          if (mode === 'pop') cell.classList.add('hl-pop');
+          else if (mode === 'sample') cell.classList.add(sampleSet.has(i) ? 'hl-sample' : 'dimmed');
+          else if (mode === 'unit') cell.classList.add(i === unitIdx ? 'hl-unit' : 'dimmed');
+          matrix.appendChild(cell);
+        }
+      }
+
+      function renderM1() {
+        const bar = document.getElementById('m1-scenarios-bar');
+        bar.innerHTML = '';
+        M1_SCENARIOS.forEach((sc, idx) => {
+          const allDone = state.m1Solved[idx].every(Boolean);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `sc-tab ${idx === state.m1ScIdx ? 'active' : ''} ${allDone ? 'done' : ''}`;
+          btn.innerHTML = `
+            <div>
+              <span class="sc-tab-title">Escenario ${idx + 1}: ${sc.short}</span>
+              <span class="sc-tab-sub">${allDone ? '✓ Completado' : '3 retos rápidos'}</span>
+            </div>
+            <span style="font-weight:800; color:${allDone ? 'var(--emerald)' : '#94a3b8'};">${allDone ? '✓' : '○'}</span>`;
+          btn.addEventListener('click', () => {
+            state.m1ScIdx = idx;
+            state.m1QIdx = 0;
+            state.m1CurrentAnswered = false;
+            renderM1();
+          });
+          bar.appendChild(btn);
+        });
+
+        const sc = M1_SCENARIOS[state.m1ScIdx];
+        document.getElementById('m1-sc-title').textContent = sc.title;
+        document.getElementById('m1-sc-desc').textContent = sc.desc;
+        renderM1Matrix(sc, 'pop');
+        renderM1Challenge();
+      }
+
+      function renderM1Challenge() {
+        const sc = M1_SCENARIOS[state.m1ScIdx];
+        const ch = sc.challenges[state.m1QIdx];
+        const solvedThis = state.m1Solved[state.m1ScIdx][state.m1QIdx];
+
+        document.getElementById('m1-q-progress').textContent = `Reto ${state.m1QIdx + 1} / 3`;
+        const area = document.getElementById('m1-challenge-area');
+        area.innerHTML = `
+          <div class="challenge-q-num">Pregunta ${state.m1QIdx + 1}</div>
+          <div class="challenge-q-text">${ch.q}</div>
+          <div class="options-stack" id="m1-opts"></div>
+          <div id="m1-fb" class="fb-banner"></div>
+        `;
+
+        const optsWrap = document.getElementById('m1-opts');
+        const fbEl = document.getElementById('m1-fb');
+        const nextBtn = document.getElementById('btn-m1-next');
+        nextBtn.style.display = 'none';
+
+        ch.opts.forEach((optText, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn';
+          btn.textContent = optText;
+          if (solvedThis) {
+            btn.disabled = true;
+            if (i === ch.ans) btn.classList.add('opt-ok');
+          }
+          btn.addEventListener('click', () => {
+            if (state.m1CurrentAnswered) return;
+            state.m1Attempts++;
+            const ok = i === ch.ans;
+            if (ok) {
+              state.m1CurrentAnswered = true;
+              state.m1Correct++;
+              state.m1Solved[state.m1ScIdx][state.m1QIdx] = true;
+              registerResult(true, 80);
+              btn.classList.add('opt-ok');
+              optsWrap.querySelectorAll('button').forEach(b => b.disabled = true);
+              fbEl.className = 'fb-banner show ok';
+              fbEl.textContent = `${ch.exp} (+80 XP)`;
+              checkM1Medal();
+              nextBtn.style.display = 'inline-flex';
+              nextBtn.textContent = state.m1QIdx < 2 ? 'Siguiente reto →' : (state.m1ScIdx < 2 ? 'Siguiente escenario →' : 'Ir a Misión 2 →');
+            } else {
+              registerResult(false, 0);
+              btn.classList.add('opt-err');
+              fbEl.className = 'fb-banner show err';
+              fbEl.textContent = 'No corresponde a ese concepto. Observa el Radar a la izquierda e inténtalo de nuevo.';
+            }
+          });
+          optsWrap.appendChild(btn);
+        });
+
+        if (solvedThis) {
+          fbEl.className = 'fb-banner show ok';
+          fbEl.textContent = ch.exp;
+          nextBtn.style.display = 'inline-flex';
+          nextBtn.textContent = state.m1QIdx < 2 ? 'Siguiente reto →' : (state.m1ScIdx < 2 ? 'Siguiente escenario →' : 'Ir a Misión 2 →');
+        }
+
+        const totalDone = [0, 1, 2].reduce((acc, s) => acc + state.m1Solved[s].filter(Boolean).length, 0);
+        document.getElementById('m1-status-note').textContent = `Progreso Misión 1: ${totalDone} / 9 retos`;
+      }
+
+      function checkM1Medal() {
+        const all = [0, 1, 2].every(s => state.m1Solved[s].every(Boolean));
+        if (all && !state.medals[1]) {
+          state.medals[1] = true;
+          updateHUD();
+        }
+      }
+
+      document.getElementById('btn-hl-pop').addEventListener('click', () => renderM1Matrix(M1_SCENARIOS[state.m1ScIdx], 'pop'));
+      document.getElementById('btn-hl-sample').addEventListener('click', () => renderM1Matrix(M1_SCENARIOS[state.m1ScIdx], 'sample'));
+      document.getElementById('btn-hl-unit').addEventListener('click', () => renderM1Matrix(M1_SCENARIOS[state.m1ScIdx], 'unit'));
+
+      document.getElementById('btn-m1-next').addEventListener('click', () => {
+        state.m1CurrentAnswered = false;
+        if (state.m1QIdx < 2) {
+          state.m1QIdx++;
+          renderM1Challenge();
+        } else if (state.m1ScIdx < 2) {
+          state.m1ScIdx++;
+          state.m1QIdx = 0;
+          renderM1();
+        } else {
+          switchView('m2');
+        }
+      });
+
+      /* ===================================================================
+         MISIÓN 2: CLASIFICADOR DEL LABORATORIO
+         =================================================================== */
+      function renderM2() {
+        const classified = M2_VARIABLES.length - state.m2Remaining.length;
+        document.getElementById('m2-counter').textContent = `${classified} / ${M2_VARIABLES.length} clasificadas`;
+
+        const binsEl = document.getElementById('m2-bins');
+        binsEl.innerHTML = '';
+        M2_BINS.forEach(b => {
+          const box = document.createElement('div');
+          box.className = `lab-bin ${state.m2SelectedId ? 'ready-target' : ''}`;
+          box.dataset.cat = b.id;
+          const items = state.m2Placed[b.id];
+          box.innerHTML = `
+            <div class="bin-head">
+              <div>
+                <div class="bin-title">${b.title}</div>
+                <div class="bin-sub">${b.sub}</div>
+              </div>
+              <span style="font-size:0.78rem; font-weight:800; color:var(--text-soft);">${items.length}</span>
+            </div>
+            <div class="bin-items">
+              ${items.length === 0
+                ? '<div style="margin:auto; font-size:0.76rem; color:#94a3b8; text-align:center;">Suelta o toca aquí</div>'
+                : items.map(v => `<div class="bin-placed">✓ ${v.name}</div>`).join('')}
+            </div>`;
+
+          box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('drag-over'); });
+          box.addEventListener('dragleave', () => box.classList.remove('drag-over'));
+          box.addEventListener('drop', e => {
+            e.preventDefault();
+            box.classList.remove('drag-over');
+            const id = e.dataTransfer.getData('text/plain') || state.m2DraggedId;
+            if (id) evaluateM2(id, b.id, box);
+          });
+          box.addEventListener('click', () => {
+            if (state.m2SelectedId) evaluateM2(state.m2SelectedId, b.id, box);
+          });
+
+          binsEl.appendChild(box);
+        });
+
+        const cardsEl = document.getElementById('m2-cards');
+        cardsEl.innerHTML = '';
+        if (state.m2Remaining.length === 0) {
+          cardsEl.innerHTML = `
+            <div style="padding:12px; color:var(--emerald-dark); font-weight:800;">
+              ✓ ¡Misión 2 completada! Has clasificado las 10 variables.
+              <div style="margin-top:10px;">
+                <button type="button" class="btn btn-emerald btn-sm" id="btn-go-m3">Continuar a Misión 3 &rarr;</button>
+              </div>
+            </div>`;
+          document.getElementById('btn-go-m3').addEventListener('click', () => switchView('m3'));
+          return;
+        }
+
+        state.m2Remaining.forEach(v => {
+          const card = document.createElement('div');
+          card.className = `v-card ${state.m2SelectedId === v.id ? 'selected' : ''}`;
+          card.setAttribute('draggable', 'true');
+          card.innerHTML = `<span>${v.name}</span><span class="v-card-ex">${v.ex}</span>`;
+
+          card.addEventListener('dragstart', e => {
+            state.m2DraggedId = v.id;
+            state.m2SelectedId = null;
+            card.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', v.id);
+          });
+          card.addEventListener('dragend', () => {
+            card.classList.remove('dragging');
+            state.m2DraggedId = null;
+          });
+          card.addEventListener('click', () => {
+            state.m2SelectedId = state.m2SelectedId === v.id ? null : v.id;
+            renderM2();
+          });
+          cardsEl.appendChild(card);
+        });
+      }
+
+      function evaluateM2(varId, targetCat, boxEl) {
+        const v = state.m2Remaining.find(x => x.id === varId);
+        if (!v) return;
+        state.m2Attempts++;
+        const fb = document.getElementById('m2-feedback');
+
+        if (v.cat === targetCat) {
+          state.m2Correct++;
+          registerResult(true, 100);
+          state.m2Placed[targetCat].push(v);
+          state.m2Remaining = state.m2Remaining.filter(x => x.id !== varId);
+          state.m2SelectedId = null;
+          fb.className = 'fb-banner show ok';
+          fb.textContent = `✓ ¡Correcto! "${v.name}" pertenece a ${M2_BINS.find(b => b.id === targetCat).title}. (+100 XP)`;
+          if (state.m2Remaining.length === 0) {
+            state.medals[2] = true;
+            updateHUD();
+          }
+          renderM2();
+        } else {
+          registerResult(false, 0);
+          state.m2SelectedId = null;
+          boxEl.classList.add('shake');
+          setTimeout(() => boxEl.classList.remove('shake'), 380);
+          fb.className = 'fb-banner show err';
+          fb.textContent = `✗ "${v.name}" no va ahí. Pista: ${v.hint}`;
+          renderM2();
+        }
+      }
+
+      /* ===================================================================
+         MISIÓN 3: SIMULADOR DE CASOS DE INVESTIGACIÓN
+         =================================================================== */
+      function renderM3() {
+        const tabsEl = document.getElementById('m3-tabs');
+        tabsEl.innerHTML = '';
+        M3_CASES.forEach((c, idx) => {
+          const solved = state.m3Solved[idx];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `sc-tab ${idx === state.m3CaseIdx ? 'active' : ''} ${solved ? 'done' : ''}`;
+          btn.innerHTML = `
+            <div>
+              <span class="sc-tab-title">Caso ${idx + 1}: ${c.area}</span>
+              <span class="sc-tab-sub">${solved ? '✓ Validado' : 'Pendiente'}</span>
+            </div>
+            <span style="font-weight:800; color:${solved ? 'var(--emerald)' : '#94a3b8'};">${solved ? '✓' : '○'}</span>`;
+          btn.addEventListener('click', () => {
+            state.m3CaseIdx = idx;
+            renderM3();
+          });
+          tabsEl.appendChild(btn);
+        });
+
+        const c = M3_CASES[state.m3CaseIdx];
+        const pill = document.getElementById('m3-area-pill');
+        pill.className = `area-pill ap-${c.area}`;
+        pill.textContent = c.area;
+        document.getElementById('m3-case-title').textContent = c.title;
+        document.getElementById('m3-case-desc').textContent = c.desc;
+
+        const grid = document.getElementById('m3-report-grid');
+        grid.innerHTML = '';
+        const ansObj = state.m3Answers[state.m3CaseIdx];
+        const isVal = state.m3Validated[state.m3CaseIdx];
+
+        c.fields.forEach(f => {
+          const chosen = ansObj[f.key];
+          const isOk = isVal && chosen === f.ans;
+          const isErr = isVal && chosen !== f.ans;
+
+          const div = document.createElement('div');
+          div.className = `report-field ${isOk ? 'field-ok' : ''} ${isErr ? 'field-err' : ''}`;
+          div.innerHTML = `
+            <label class="rf-label">${f.label}</label>
+            <select class="rf-select" data-key="${f.key}">
+              <option value="">-- Selecciona una opción --</option>
+              ${f.opts.map((o, i) => `<option value="${i}" ${chosen === i ? 'selected' : ''}>${o}</option>`).join('')}
+            </select>
+            <div class="rf-fb ${isVal ? 'show ' + (isOk ? 'ok' : 'err') : ''}">
+              ${isVal ? (isOk ? `✓ ${f.exp}` : `✗ Revisa este campo. ${f.exp}`) : ''}
+            </div>`;
+
+          div.querySelector('select').addEventListener('change', e => {
+            ansObj[f.key] = e.target.value === '' ? undefined : Number(e.target.value);
+            state.m3Validated[state.m3CaseIdx] = false;
+            renderM3();
+          });
+          grid.appendChild(div);
+        });
+
+        const msgEl = document.getElementById('m3-eval-msg');
+        const nextBtn = document.getElementById('btn-m3-next');
+
+        if (!isVal) {
+          msgEl.textContent = 'Completa los 4 campos del Reporte del Laboratorio y valida tus respuestas.';
+          msgEl.style.color = 'var(--text-muted)';
+          nextBtn.style.display = 'none';
+        } else if (state.m3Solved[state.m3CaseIdx]) {
+          msgEl.textContent = '★ ¡Reporte aprobado (4/4)! Ganaste +150 XP.';
+          msgEl.style.color = 'var(--emerald-dark)';
+          nextBtn.style.display = 'inline-flex';
+          nextBtn.textContent = state.m3CaseIdx < 3 ? 'Siguiente Caso →' : 'Ver Certificación ★';
+        } else {
+          msgEl.textContent = 'Corrige los campos marcados en rojo y vuelve a validar el reporte.';
+          msgEl.style.color = 'var(--danger)';
+          nextBtn.style.display = 'none';
+        }
+      }
+
+      document.getElementById('btn-m3-validate').addEventListener('click', () => {
+        const c = M3_CASES[state.m3CaseIdx];
+        const ansObj = state.m3Answers[state.m3CaseIdx];
+        let right = 0;
+        c.fields.forEach(f => {
+          state.m3Attempts++;
+          if (ansObj[f.key] === f.ans) {
+            right++;
+            state.m3Correct++;
+          }
+        });
+        state.m3Validated[state.m3CaseIdx] = true;
+        if (right === 4) {
+          if (!state.m3Solved[state.m3CaseIdx]) {
+            state.m3Solved[state.m3CaseIdx] = true;
+            registerResult(true, 150);
+          }
+          if ([0, 1, 2, 3].every(i => state.m3Solved[i])) {
+            state.medals[3] = true;
+            updateHUD();
+          }
+        } else {
+          registerResult(false, 0);
+        }
+        renderM3();
+      });
+
+      document.getElementById('btn-m3-next').addEventListener('click', () => {
+        if (state.m3CaseIdx < 3) {
+          state.m3CaseIdx++;
+          renderM3();
+        } else {
+          switchView('cert');
+        }
+      });
+
+      /* ===================================================================
+         PANTALLA FINAL DE CERTIFICACIÓN
+         =================================================================== */
+      function renderCert() {
+        const acc = state.totalAttempts > 0 ? Math.round((state.totalCorrect / state.totalAttempts) * 100) : 0;
+        let rank = 'Asistente de Datos';
+        let msg = 'Buen inicio. Completa todas las misiones para ascender de rango.';
+        if (state.xp >= 1800 && acc >= 85) {
+          rank = 'Director del Laboratorio';
+          msg = '¡Dominio sobresaliente! Manejas con precisión todos los conceptos básicos de estadística.';
+        } else if (state.xp >= 1000) {
+          rank = 'Analista Estadístico';
+          msg = '¡Excelente desempeño! Tienes bases sólidas para analizar estudios reales.';
+        }
+
+        document.getElementById('cert-rank').textContent = rank;
+        document.getElementById('cert-msg').textContent = msg;
+        document.getElementById('cert-xp').textContent = `${state.xp} XP`;
+        document.getElementById('cert-acc').textContent = `${acc}%`;
+        document.getElementById('cert-best-streak').textContent = state.bestStreak;
+
+        const m1Acc = state.m1Attempts ? Math.round((state.m1Correct / state.m1Attempts) * 100) : 0;
+        const m2Acc = state.m2Attempts ? Math.round((state.m2Correct / state.m2Attempts) * 100) : 0;
+        const m3Acc = state.m3Attempts ? Math.round((state.m3Correct / state.m3Attempts) * 100) : 0;
+
+        document.getElementById('cert-breakdown').innerHTML = `
+          <strong>Precisión por misión:</strong>
+          <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+            <div>• Misión 1 (Radar de Población y Muestra): <strong>${m1Acc}%</strong></div>
+            <div>• Misión 2 (Clasificador del Laboratorio): <strong>${m2Acc}%</strong></div>
+            <div>• Misión 3 (Simulador de Casos): <strong>${m3Acc}%</strong></div>
+          </div>`;
+
+        document.getElementById('cert-medals').innerHTML = `
+          <span class="cert-medal-pill ${state.medals[1] ? 'earned' : ''}">${state.medals[1] ? '★' : '○'} Radar de Población</span>
+          <span class="cert-medal-pill ${state.medals[2] ? 'earned' : ''}">${state.medals[2] ? '★' : '○'} Clasificador de Variables</span>
+          <span class="cert-medal-pill ${state.medals[3] ? 'earned' : ''}">${state.medals[3] ? '★' : '○'} Investigador de Campo</span>`;
+      }
+
+      /* ===================================================================
+         EVENTOS DE NAVEGACIÓN E INICIALIZACIÓN
+         =================================================================== */
+      document.getElementById('btn-start-lab').addEventListener('click', () => switchView('m1'));
+      document.getElementById('btn-reset-all').addEventListener('click', resetAll);
+      document.getElementById('btn-play-again').addEventListener('click', resetAll);
+
+      document.querySelectorAll('.m-tab').forEach(tab => {
+        tab.addEventListener('click', () => switchView(tab.dataset.view));
+      });
+
+      state.m2Remaining = shuffle(M2_VARIABLES);
+      updateHUD();
+    })();
+  </script>
+</body>
+</html>
